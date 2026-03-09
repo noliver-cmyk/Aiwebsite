@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html>
+<head>
+<title>Mega Game Store</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#eef1ff;
+transition:0.3s;
+}
+
+.dark{
+background:#121212;
+color:white;
+}
+
+nav{
+background:#2d3cff;
+padding:15px;
+color:white;
+}
+
+nav a{
+color:white;
+margin-right:15px;
+text-decoration:none;
+}
+
+header{
+background:#4455ff;
+color:white;
+padding:40px;
+text-align:center;
+}
+
+.games{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.game{
+background:white;
+padding:15px;
+border-radius:10px;
+box-shadow:0 5px 15px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+
+.dark .game{
+background:#222;
+}
+
+.game:hover{
+transform:scale(1.05);
+}
+
+.game img{
+width:100%;
+border-radius:8px;
+}
+
+button{
+padding:8px 12px;
+margin-top:10px;
+cursor:pointer;
+}
+
+#cart{
+padding:20px;
+margin:20px;
+background:white;
+border-radius:10px;
+}
+
+.dark #cart{
+background:#222;
+}
+
+canvas{
+background:black;
+display:block;
+margin:20px auto;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav>
+
+<b>GameStore 🎮</b>
+
+<a href="#games">Games</a>
+<a href="#leaderboard">Leaderboard</a>
+<a href="#minigame">Mini Game</a>
+
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+
+</nav>
+
+<header>
+
+<h1>Mega Game Store</h1>
+<p>Find awesome games!</p>
+
+<input id="search" placeholder="Search games..." onkeyup="searchGames()">
+
+</header>
+
+<section id="games">
+
+<h2 style="padding-left:20px;">Games</h2>
+
+<div class="games" id="gameList"></div>
+
+</section>
+
+<section id="cart">
+
+<h2>🛒 Cart</h2>
+
+<ul id="cartItems"></ul>
+
+<p>Total: $<span id="total">0</span></p>
+
+<button onclick="checkout()">Checkout</button>
+
+<p id="checkoutMessage"></p>
+
+</section>
+
+<section id="leaderboard">
+
+<h2 style="padding-left:20px;">🏆 Top Players</h2>
+
+<ol>
+
+<li>Alex - 1200 pts</li>
+<li>Sam - 980 pts</li>
+<li>Jamie - 850 pts</li>
+
+</ol>
+
+</section>
+
+<section id="minigame">
+
+<h2 style="padding-left:20px;">🎮 Mini Game</h2>
+
+<canvas id="game" width="400" height="200"></canvas>
+
+</section>
+
+<script>
+
+let games=[
+{name:"Minecraft",price:20,rating:5,image:"https://upload.wikimedia.org/wikipedia/en/5/51/Minecraft_cover.png"},
+{name:"Fortnite",price:0,rating:4,image:"https://upload.wikimedia.org/wikipedia/en/0/09/Fortnite_cover.jpg"},
+{name:"Rocket League",price:15,rating:4,image:"https://upload.wikimedia.org/wikipedia/en/e/e0/Rocket_League_coverart.jpg"},
+{name:"Space Adventure",price:12,rating:3,image:"https://picsum.photos/300/200?1"},
+{name:"Zombie Attack",price:18,rating:4,image:"https://picsum.photos/300/200?2"},
+{name:"Dragon Quest",price:25,rating:5,image:"https://picsum.photos/300/200?3"},
+{name:"Pixel Runner",price:10,rating:3,image:"https://picsum.photos/300/200?4"}
+]
+
+let cart=[]
+let total=0
+
+function displayGames(){
+
+let list=document.getElementById("gameList")
+
+list.innerHTML=""
+
+games.forEach(game=>{
+
+let div=document.createElement("div")
+
+div.className="game"
+
+div.dataset.name=game.name.toLowerCase()
+
+div.innerHTML=`
+<img src="${game.image}">
+<h3>${game.name}</h3>
+<p>⭐ ${game.rating} Stars</p>
+<p>$${game.price}</p>
+<button onclick="addCart('${game.name}',${game.price})">Add to Cart</button>
+`
+
+list.appendChild(div)
+
+})
+
+}
+
+function addCart(name,price){
+
+cart.push({name,price})
+
+total+=price
+
+let li=document.createElement("li")
+
+li.textContent=name+" - $"+price
+
+document.getElementById("cartItems").appendChild(li)
+
+document.getElementById("total").textContent=total
+
+}
+
+function checkout(){
+
+if(cart.length===0){
+
+document.getElementById("checkoutMessage").textContent="Cart empty"
+
+}else{
+
+document.getElementById("checkoutMessage").textContent="Purchase complete (demo)"
+
+cart=[]
+
+total=0
+
+document.getElementById("cartItems").innerHTML=""
+
+document.getElementById("total").textContent=0
+
+}
+
+}
+
+function searchGames(){
+
+let input=document.getElementById("search").value.toLowerCase()
+
+document.querySelectorAll(".game").forEach(game=>{
+
+let name=game.dataset.name
+
+game.style.display=name.includes(input)?"block":"none"
+
+})
+
+}
+
+function toggleDark(){
+
+document.body.classList.toggle("dark")
+
+}
+
+displayGames()
+
+/* MINI GAME */
+
+let canvas=document.getElementById("game")
+let ctx=canvas.getContext("2d")
+
+let x=50
+let y=150
+let vy=0
+let gravity=0.6
+
+document.addEventListener("keydown",()=>{
+
+vy=-10
+
+})
+
+function loop(){
+
+ctx.clearRect(0,0,400,200)
+
+vy+=gravity
+y+=vy
+
+if(y>150){
+y=150
+vy=0
+}
+
+ctx.fillStyle="lime"
+ctx.fillRect(x,y,20,20)
+
+requestAnimationFrame(loop)
+
+}
+
+loop()
+
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
